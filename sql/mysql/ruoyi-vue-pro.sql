@@ -14,6 +14,9 @@
  Date: 31/08/2025 11:12:28
 */
 
+CREATE DATABASE IF NOT EXISTS `ruoyi-vue-pro`;
+USE `ruoyi-vue-pro`;
+
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
