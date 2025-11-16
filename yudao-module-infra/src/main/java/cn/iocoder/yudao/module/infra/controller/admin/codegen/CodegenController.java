@@ -5,10 +5,7 @@ import cn.hutool.core.util.ZipUtil;
 import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.CodegenCreateListReqVO;
-import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.CodegenDetailRespVO;
-import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.CodegenPreviewRespVO;
-import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.CodegenUpdateReqVO;
+import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.*;
 import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.table.CodegenTablePageReqVO;
 import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.table.CodegenTableRespVO;
 import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.table.DatabaseTableRespVO;
@@ -155,6 +152,28 @@ public class CodegenController {
         ZipUtil.zip(outputStream, paths, ins);
         // 输出
         writeAttachment(response, "codegen.zip", outputStream.toByteArray());
+    }
+
+    @Operation(summary = "检查文件冲突")
+    @GetMapping("/check-conflicts")
+    @Parameter(name = "tableId", description = "表编号", required = true, example = "1024")
+    @PreAuthorize("@ss.hasPermission('infra:codegen:download')")
+    public CommonResult<CodegenCheckConflictRespVO> checkConflicts(@RequestParam("tableId") Long tableId) {
+        return success(codegenService.checkConflicts(tableId));
+    }
+
+    @Operation(summary = "将生成的代码写入项目")
+    @PostMapping("/write-to-project")
+    @PreAuthorize("@ss.hasPermission('infra:codegen:download')")
+    public CommonResult<CodegenWriteRespVO> writeCodeToProject(@Valid @RequestBody CodegenWriteReqVO reqVO) {
+        return success(codegenService.writeCodeToProject(reqVO));
+    }
+
+    @Operation(summary = "执行生成的SQL")
+    @PostMapping("/execute-sql")
+    @PreAuthorize("@ss.hasPermission('infra:codegen:download')")
+    public CommonResult<CodegenExecuteSqlRespVO> executeSql(@Valid @RequestBody CodegenExecuteSqlReqVO reqVO) {
+        return success(codegenService.executeSql(reqVO));
     }
 
 }

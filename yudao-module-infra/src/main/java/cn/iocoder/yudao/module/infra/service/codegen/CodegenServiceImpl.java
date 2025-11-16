@@ -4,8 +4,7 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
-import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.CodegenCreateListReqVO;
-import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.CodegenUpdateReqVO;
+import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.*;
 import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.table.CodegenTablePageReqVO;
 import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.table.DatabaseTableRespVO;
 import cn.iocoder.yudao.module.infra.dal.dataobject.codegen.CodegenColumnDO;
@@ -17,6 +16,8 @@ import cn.iocoder.yudao.module.infra.enums.codegen.CodegenTemplateTypeEnum;
 import cn.iocoder.yudao.module.infra.framework.codegen.config.CodegenProperties;
 import cn.iocoder.yudao.module.infra.service.codegen.inner.CodegenBuilder;
 import cn.iocoder.yudao.module.infra.service.codegen.inner.CodegenEngine;
+import cn.iocoder.yudao.module.infra.service.codegen.inner.CodegenFileWriter;
+import cn.iocoder.yudao.module.infra.service.codegen.inner.CodegenSqlExecutor;
 import cn.iocoder.yudao.module.infra.service.db.DatabaseTableService;
 import com.baomidou.mybatisplus.generator.config.po.TableField;
 import com.baomidou.mybatisplus.generator.config.po.TableInfo;
@@ -55,6 +56,10 @@ public class CodegenServiceImpl implements CodegenService {
     private CodegenBuilder codegenBuilder;
     @Resource
     private CodegenEngine codegenEngine;
+    @Resource
+    private CodegenFileWriter codegenFileWriter;
+    @Resource
+    private CodegenSqlExecutor codegenSqlExecutor;
 
     @Resource
     private CodegenProperties codegenProperties;
@@ -296,6 +301,30 @@ public class CodegenServiceImpl implements CodegenService {
                 codegenTableMapper.selectListByDataSourceConfigId(dataSourceConfigId), CodegenTableDO::getTableName);
         tables.removeIf(table -> existsTables.contains(table.getName()));
         return BeanUtils.toBean(tables, DatabaseTableRespVO.class);
+    }
+
+    @Override
+    public CodegenCheckConflictRespVO checkConflicts(Long tableId) {
+        // 生成代码
+        Map<String, String> codes = generationCodes(tableId);
+        // 检查冲突
+        return codegenFileWriter.checkConflicts(codes);
+    }
+
+    @Override
+    public CodegenWriteRespVO writeCodeToProject(CodegenWriteReqVO reqVO) {
+        // 生成代码
+        Map<String, String> codes = generationCodes(reqVO.getTableId());
+        // 写入文件
+        return codegenFileWriter.writeFiles(codes, reqVO.getConflictStrategy());
+    }
+
+    @Override
+    public CodegenExecuteSqlRespVO executeSql(CodegenExecuteSqlReqVO reqVO) {
+        // 生成代码
+        Map<String, String> codes = generationCodes(reqVO.getTableId());
+        // 执行SQL
+        return codegenSqlExecutor.executeSql(codes);
     }
 
 }

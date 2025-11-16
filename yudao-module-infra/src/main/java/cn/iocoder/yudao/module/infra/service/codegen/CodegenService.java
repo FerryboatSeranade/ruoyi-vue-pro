@@ -1,8 +1,7 @@
 package cn.iocoder.yudao.module.infra.service.codegen;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
-import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.CodegenCreateListReqVO;
-import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.CodegenUpdateReqVO;
+import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.*;
 import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.table.CodegenTablePageReqVO;
 import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.table.DatabaseTableRespVO;
 import cn.iocoder.yudao.module.infra.dal.dataobject.codegen.CodegenColumnDO;
@@ -104,5 +103,29 @@ public interface CodegenService {
      * @return 表定义列表
      */
     List<DatabaseTableRespVO> getDatabaseTableList(Long dataSourceConfigId, String name, String comment);
+
+    /**
+     * 检查文件冲突
+     *
+     * @param tableId 表编号
+     * @return 冲突检查结果
+     */
+    CodegenCheckConflictRespVO checkConflicts(Long tableId);
+
+    /**
+     * 将生成的代码写入项目
+     *
+     * @param reqVO 写入请求
+     * @return 写入结果
+     */
+    CodegenWriteRespVO writeCodeToProject(CodegenWriteReqVO reqVO);
+
+    /**
+     * 执行生成的SQL
+     *
+     * @param reqVO 执行请求
+     * @return 执行结果
+     */
+    CodegenExecuteSqlRespVO executeSql(CodegenExecuteSqlReqVO reqVO);
 
 }
