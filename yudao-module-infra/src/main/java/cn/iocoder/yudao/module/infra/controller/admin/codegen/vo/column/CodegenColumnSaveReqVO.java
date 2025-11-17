@@ -19,9 +19,12 @@ public class CodegenColumnSaveReqVO {
     @NotNull(message = "字段名不能为空")
     private String columnName;
 
-    @Schema(description = "字段类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "int(11)")
+    @Schema(description = "字段类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "varchar")
     @NotNull(message = "字段类型不能为空")
     private String dataType;
+
+    @Schema(description = "字段长度", example = "255")
+    private String columnLength;
 
     @Schema(description = "字段描述", requiredMode = Schema.RequiredMode.REQUIRED, example = "年龄")
     @NotNull(message = "字段描述不能为空")
@@ -76,5 +79,17 @@ public class CodegenColumnSaveReqVO {
     @Schema(description = "显示类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "input")
     @NotNull(message = "显示类型不能为空")
     private String htmlType;
+
+    @Schema(description = "默认值", example = "0")
+    private String defaultValue;
+
+    @Schema(description = "是否自增", example = "false")
+    private Boolean autoIncrement;
+
+    @Schema(description = "是否唯一", example = "false")
+    private Boolean uniqueKey;
+
+    @Schema(description = "额外属性", example = "on update current_timestamp")
+    private String extra;
 
 }

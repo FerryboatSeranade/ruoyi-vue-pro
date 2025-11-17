@@ -5,6 +5,8 @@ import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.*;
+import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.column.CodegenColumnCreateReqVO;
+import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.column.CodegenSyncColumnToDBRespVO;
 import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.table.CodegenTablePageReqVO;
 import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.table.DatabaseTableRespVO;
 import cn.iocoder.yudao.module.infra.dal.dataobject.codegen.CodegenColumnDO;
@@ -15,6 +17,7 @@ import cn.iocoder.yudao.module.infra.enums.codegen.CodegenSceneEnum;
 import cn.iocoder.yudao.module.infra.enums.codegen.CodegenTemplateTypeEnum;
 import cn.iocoder.yudao.module.infra.framework.codegen.config.CodegenProperties;
 import cn.iocoder.yudao.module.infra.service.codegen.inner.CodegenBuilder;
+import cn.iocoder.yudao.module.infra.service.codegen.inner.CodegenColumnSyncManager;
 import cn.iocoder.yudao.module.infra.service.codegen.inner.CodegenEngine;
 import cn.iocoder.yudao.module.infra.service.codegen.inner.CodegenErrorCodeManager;
 import cn.iocoder.yudao.module.infra.service.codegen.inner.CodegenFileWriter;
@@ -63,6 +66,8 @@ public class CodegenServiceImpl implements CodegenService {
     private CodegenFileWriter codegenFileWriter;
     @Resource
     private CodegenSqlExecutor codegenSqlExecutor;
+    @Resource
+    private CodegenColumnSyncManager codegenColumnSyncManager;
 
     @Resource
     private CodegenProperties codegenProperties;
@@ -106,6 +111,8 @@ public class CodegenServiceImpl implements CodegenService {
         if (!tableInfo.isHavePrimaryKey()) {
             columns.get(0).setPrimaryKey(true);
         }
+        // 填充字段的数据库属性（AUTO_INCREMENT、DEFAULT、UNIQUE等）
+        codegenColumnSyncManager.fillColumnAttributes(columns, table);
         codegenColumnMapper.insertBatch(columns);
         return table.getId();
     }
@@ -209,6 +216,9 @@ public class CodegenServiceImpl implements CodegenService {
 
         // 4.1 插入新增的字段
         List<CodegenColumnDO> columns = codegenBuilder.buildColumns(tableId, tableFields);
+        // 填充字段的数据库属性（AUTO_INCREMENT、DEFAULT、UNIQUE等）
+        CodegenTableDO table = codegenTableMapper.selectById(tableId);
+        codegenColumnSyncManager.fillColumnAttributes(columns, table);
         codegenColumnMapper.insertBatch(columns);
         // 4.2 删除不存在的字段
         if (CollUtil.isNotEmpty(deleteColumnIds)) {
@@ -330,6 +340,75 @@ public class CodegenServiceImpl implements CodegenService {
         Map<String, String> codes = generationCodes(reqVO.getTableId());
         // 执行SQL
         return codegenSqlExecutor.executeSql(codes);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Long createCodegenColumn(CodegenColumnCreateReqVO reqVO) {
+        // 校验表是否存在
+        CodegenTableDO table = codegenTableMapper.selectById(reqVO.getTableId());
+        if (table == null) {
+            throw exception(CODEGEN_TABLE_NOT_EXISTS);
+        }
+
+        // 校验字段名是否重复
+        CodegenColumnDO existingColumn = codegenColumnMapper.selectListByTableId(reqVO.getTableId())
+                .stream()
+                .filter(column -> column.getColumnName().equals(reqVO.getColumnName()))
+                .findFirst()
+                .orElse(null);
+        if (existingColumn != null) {
+            throw exception(CODEGEN_COLUMN_NAME_DUPLICATE);
+        }
+
+        // 创建字段
+        CodegenColumnDO column = BeanUtils.toBean(reqVO, CodegenColumnDO.class);
+        // 设置默认值
+        column.setOrdinalPosition(codegenColumnMapper.selectListByTableId(reqVO.getTableId()).size() + 1);
+        column.setPrimaryKey(false);
+        column.setJavaType("String");
+        column.setJavaField(StrUtil.toCamelCase(reqVO.getColumnName()));
+        column.setDictType("");
+        column.setExample("");
+        column.setCreateOperation(true);
+        column.setUpdateOperation(true);
+        column.setListOperation(false);
+        column.setListOperationCondition("=");
+        column.setListOperationResult(true);
+        column.setHtmlType("input");
+
+        codegenColumnMapper.insert(column);
+        return column.getId();
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteCodegenColumn(Long columnId) {
+        // 校验字段是否存在
+        CodegenColumnDO column = codegenColumnMapper.selectById(columnId);
+        if (column == null) {
+            throw exception(CODEGEN_COLUMN_NOT_EXISTS);
+        }
+
+        // 不允许删除主键字段
+        if (column.getPrimaryKey()) {
+            throw exception(CODEGEN_COLUMN_IS_PRIMARY_KEY);
+        }
+
+        // 删除字段
+        codegenColumnMapper.deleteById(columnId);
+    }
+
+    @Override
+    public CodegenSyncColumnToDBRespVO syncColumnsToDatabase(Long tableId) {
+        // 校验表是否存在
+        CodegenTableDO table = codegenTableMapper.selectById(tableId);
+        if (table == null) {
+            throw exception(CODEGEN_TABLE_NOT_EXISTS);
+        }
+
+        // 同步字段到数据库
+        return codegenColumnSyncManager.syncColumnsToDatabase(tableId);
     }
 
 }

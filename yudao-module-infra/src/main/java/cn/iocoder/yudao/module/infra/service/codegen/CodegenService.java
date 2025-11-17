@@ -2,6 +2,8 @@ package cn.iocoder.yudao.module.infra.service.codegen;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.*;
+import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.column.CodegenColumnCreateReqVO;
+import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.column.CodegenSyncColumnToDBRespVO;
 import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.table.CodegenTablePageReqVO;
 import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.table.DatabaseTableRespVO;
 import cn.iocoder.yudao.module.infra.dal.dataobject.codegen.CodegenColumnDO;
@@ -127,5 +129,28 @@ public interface CodegenService {
      * @return 执行结果
      */
     CodegenExecuteSqlRespVO executeSql(CodegenExecuteSqlReqVO reqVO);
+
+    /**
+     * 创建字段
+     *
+     * @param reqVO 创建请求
+     * @return 字段ID
+     */
+    Long createCodegenColumn(CodegenColumnCreateReqVO reqVO);
+
+    /**
+     * 删除字段
+     *
+     * @param columnId 字段ID
+     */
+    void deleteCodegenColumn(Long columnId);
+
+    /**
+     * 同步字段到数据库
+     *
+     * @param tableId 表ID
+     * @return 同步结果
+     */
+    CodegenSyncColumnToDBRespVO syncColumnsToDatabase(Long tableId);
 
 }

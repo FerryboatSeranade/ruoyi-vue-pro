@@ -6,6 +6,8 @@ import cn.iocoder.yudao.framework.common.pojo.CommonResult;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.*;
+import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.column.CodegenColumnCreateReqVO;
+import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.column.CodegenSyncColumnToDBRespVO;
 import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.table.CodegenTablePageReqVO;
 import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.table.CodegenTableRespVO;
 import cn.iocoder.yudao.module.infra.controller.admin.codegen.vo.table.DatabaseTableRespVO;
@@ -174,6 +176,30 @@ public class CodegenController {
     @PreAuthorize("@ss.hasPermission('infra:codegen:download')")
     public CommonResult<CodegenExecuteSqlRespVO> executeSql(@Valid @RequestBody CodegenExecuteSqlReqVO reqVO) {
         return success(codegenService.executeSql(reqVO));
+    }
+
+    @Operation(summary = "创建字段")
+    @PostMapping("/column/create")
+    @PreAuthorize("@ss.hasPermission('infra:codegen:update')")
+    public CommonResult<Long> createCodegenColumn(@Valid @RequestBody CodegenColumnCreateReqVO reqVO) {
+        return success(codegenService.createCodegenColumn(reqVO));
+    }
+
+    @Operation(summary = "删除字段")
+    @DeleteMapping("/column/delete")
+    @PreAuthorize("@ss.hasPermission('infra:codegen:update')")
+    @Parameter(name = "columnId", description = "字段ID", required = true, example = "1")
+    public CommonResult<Boolean> deleteCodegenColumn(@RequestParam("columnId") Long columnId) {
+        codegenService.deleteCodegenColumn(columnId);
+        return success(true);
+    }
+
+    @Operation(summary = "同步字段到数据库")
+    @PutMapping("/column/sync-to-db")
+    @PreAuthorize("@ss.hasPermission('infra:codegen:update')")
+    @Parameter(name = "tableId", description = "表ID", required = true, example = "1")
+    public CommonResult<CodegenSyncColumnToDBRespVO> syncColumnsToDatabase(@RequestParam("tableId") Long tableId) {
+        return success(codegenService.syncColumnsToDatabase(tableId));
     }
 
 }

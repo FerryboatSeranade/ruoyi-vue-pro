@@ -49,6 +49,8 @@ public interface ErrorCodeConstants {
     ErrorCode CODEGEN_MASTER_GENERATION_FAIL_NO_SUB_TABLE = new ErrorCode(1_001_004_012, "主表生成代码失败，原因：它没有子表");
     ErrorCode CODEGEN_BACKEND_PATH_NOT_CONFIGURED = new ErrorCode(1_001_004_013, "代码生成后端项目路径未配置");
     ErrorCode CODEGEN_FRONTEND_PATH_NOT_CONFIGURED = new ErrorCode(1_001_004_014, "代码生成前端项目路径未配置");
+    ErrorCode CODEGEN_COLUMN_NAME_DUPLICATE = new ErrorCode(1_001_004_015, "字段名已存在");
+    ErrorCode CODEGEN_COLUMN_IS_PRIMARY_KEY = new ErrorCode(1_001_004_016, "不允许删除主键字段");
 
     // ========== 文件配置 1-001-006-000 ==========
     ErrorCode FILE_CONFIG_NOT_EXISTS = new ErrorCode(1_001_006_000, "文件配置不存在");

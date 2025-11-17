@@ -18,8 +18,11 @@ public class CodegenColumnRespVO {
     @Schema(description = "字段名", requiredMode = Schema.RequiredMode.REQUIRED, example = "user_age")
     private String columnName;
 
-    @Schema(description = "字段类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "int(11)")
+    @Schema(description = "字段类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "varchar")
     private String dataType;
+
+    @Schema(description = "字段长度", example = "255")
+    private String columnLength;
 
     @Schema(description = "字段描述", requiredMode = Schema.RequiredMode.REQUIRED, example = "年龄")
     private String columnComment;
@@ -62,6 +65,18 @@ public class CodegenColumnRespVO {
 
     @Schema(description = "显示类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "input")
     private String htmlType;
+
+    @Schema(description = "默认值", example = "0")
+    private String defaultValue;
+
+    @Schema(description = "是否自增", example = "false")
+    private Boolean autoIncrement;
+
+    @Schema(description = "是否唯一", example = "false")
+    private Boolean uniqueKey;
+
+    @Schema(description = "额外属性", example = "on update current_timestamp")
+    private String extra;
 
     @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
     private LocalDateTime createTime;

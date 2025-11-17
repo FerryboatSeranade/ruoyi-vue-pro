@@ -48,6 +48,12 @@ public class CodegenColumnDO extends BaseDO {
      */
     private String dataType;
     /**
+     * 字段长度
+     *
+     * 例如：varchar(255) 的长度为 255，decimal(10,2) 的长度为 10,2
+     */
+    private String columnLength;
+    /**
      * 字段描述
      *
      * 关联 {@link TableField#getComment()}
@@ -69,6 +75,33 @@ public class CodegenColumnDO extends BaseDO {
      * 排序
      */
     private Integer ordinalPosition;
+
+    // ========== 数据库字段属性 ==========
+
+    /**
+     * 是否自增
+     *
+     * 从数据库 EXTRA 字段读取，包含 auto_increment 则为 true
+     */
+    private Boolean autoIncrement;
+    /**
+     * 默认值
+     *
+     * 从数据库 COLUMN_DEFAULT 字段读取
+     */
+    private String defaultValue;
+    /**
+     * 是否唯一
+     *
+     * 从数据库 COLUMN_KEY 字段读取，值为 UNI 则为 true
+     */
+    private Boolean uniqueKey;
+    /**
+     * 额外属性
+     *
+     * 从数据库 EXTRA 字段读取，如：on update current_timestamp
+     */
+    private String extra;
 
     // ========== Java 相关字段 ==========
 
