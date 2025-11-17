@@ -16,6 +16,7 @@ import cn.iocoder.yudao.module.infra.enums.codegen.CodegenTemplateTypeEnum;
 import cn.iocoder.yudao.module.infra.framework.codegen.config.CodegenProperties;
 import cn.iocoder.yudao.module.infra.service.codegen.inner.CodegenBuilder;
 import cn.iocoder.yudao.module.infra.service.codegen.inner.CodegenEngine;
+import cn.iocoder.yudao.module.infra.service.codegen.inner.CodegenErrorCodeManager;
 import cn.iocoder.yudao.module.infra.service.codegen.inner.CodegenFileWriter;
 import cn.iocoder.yudao.module.infra.service.codegen.inner.CodegenSqlExecutor;
 import cn.iocoder.yudao.module.infra.service.db.DatabaseTableService;
@@ -56,6 +57,8 @@ public class CodegenServiceImpl implements CodegenService {
     private CodegenBuilder codegenBuilder;
     @Resource
     private CodegenEngine codegenEngine;
+    @Resource
+    private CodegenErrorCodeManager codegenErrorCodeManager;
     @Resource
     private CodegenFileWriter codegenFileWriter;
     @Resource
@@ -315,6 +318,8 @@ public class CodegenServiceImpl implements CodegenService {
     public CodegenWriteRespVO writeCodeToProject(CodegenWriteReqVO reqVO) {
         // 生成代码
         Map<String, String> codes = generationCodes(reqVO.getTableId());
+        // 自动添加错误码
+        codegenErrorCodeManager.autoAddErrorCodes(codes);
         // 写入文件
         return codegenFileWriter.writeFiles(codes, reqVO.getConflictStrategy());
     }

@@ -12,7 +12,8 @@ INSERT INTO `infra_config` (`category`, `type`, `name`, `config_key`, `value`, `
 ('codegen', 2, '代码生成-自动写入开关', 'codegen.auto.write.enabled', 'false', b'1', '是否启用代码生成后自动写入项目功能，true-启用，false-禁用（默认）', '1', NOW(), '1', NOW(), b'0'),
 ('codegen', 2, '代码生成-备份开关', 'codegen.backup.enabled', 'true', b'1', '覆盖已存在文件时是否自动备份，true-启用（默认），false-禁用', '1', NOW(), '1', NOW(), b'0'),
 ('codegen', 2, '代码生成-备份目录', 'codegen.backup.dir', '', b'1', '备份文件存放目录，为空则使用系统临时目录', '1', NOW(), '1', NOW(), b'0'),
-('codegen', 2, '代码生成-自动执行SQL开关', 'codegen.auto.execute.sql.enabled', 'false', b'1', '是否自动执行生成的菜单和权限SQL，true-启用，false-禁用（默认）', '1', NOW(), '1', NOW(), b'0');
+('codegen', 2, '代码生成-自动执行SQL开关', 'codegen.auto.execute.sql.enabled', 'false', b'1', '是否自动执行生成的菜单和权限SQL，true-启用，false-禁用（默认）', '1', NOW(), '1', NOW(), b'0'),
+('codegen', 2, '代码生成-自动添加错误码开关', 'codegen.auto.add.error.code.enabled', 'true', b'1', '是否自动添加错误码到ErrorCodeConstants，true-启用（默认），false-禁用', '1', NOW(), '1', NOW(), b'0');
 
 -- 2. 说明文档
 -- 配置说明：
@@ -41,6 +42,10 @@ INSERT INTO `infra_config` (`category`, `type`, `name`, `config_key`, `value`, `
 -- 6. codegen.auto.execute.sql.enabled: 自动执行SQL开关
 --    - true: 自动执行生成的菜单和权限SQL
 --    - false: 不自动执行，需要手动执行（默认，更安全）
+--
+-- 7. codegen.auto.add.error.code.enabled: 自动添加错误码开关
+--    - true: 自动添加错误码到ErrorCodeConstants.java（默认，推荐）
+--    - false: 不自动添加，需要手动添加
 
 -- 使用流程：
 -- 1. 首次使用前，在【基础设施 -> 参数配置】中配置项目路径

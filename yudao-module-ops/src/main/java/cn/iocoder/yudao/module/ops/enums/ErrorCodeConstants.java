@@ -32,5 +32,8 @@ public interface ErrorCodeConstants {
     ErrorCode BACKUP_RECORD_FILE_NOT_EXISTS = new ErrorCode(1_050_003_001, "备份文件不存在");
     ErrorCode BACKUP_RECORD_RUNNING = new ErrorCode(1_050_003_002, "备份正在进行中，无法删除");
 
+
+    // ========== 代码生成 - 自动添加 ==========
+    ErrorCode TEST123_NOT_EXISTS = new ErrorCode(1001004007, "代码生成错误：test123 not exists");
 }
 
